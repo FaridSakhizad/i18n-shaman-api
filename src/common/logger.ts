@@ -14,7 +14,7 @@ const config = getApiConfig();
 
 export const appLogger = pino({
   name: 'i18nshaman-api',
-  level: config.LOG_LEVEL,
+  level: config.LOG_LEVEL || 'info',
   timestamp: pino.stdTimeFunctions.isoTime,
   messageKey: 'message',
   base: {

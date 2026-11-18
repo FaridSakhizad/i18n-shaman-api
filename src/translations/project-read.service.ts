@@ -428,9 +428,7 @@ export class ProjectReadService {
         },
       },
       {
-        $match: {
-          $or: [findParams, { 'values.value': searchDbQueryParams }],
-        },
+        $match: this.buildKeysMatch(findParams, searchDbQueryParams),
       },
       {
         $sort: sortParamsForAggregation,
@@ -464,6 +462,26 @@ export class ProjectReadService {
       upstreamParents,
       subfolder: subfolderModel,
     } as unknown as IProjectData;
+  }
+
+  /**
+   * Without a search query, only the regular filters apply.
+   * With a search query, a key matches by its label or by any of its values;
+   * both branches keep the same type, tag and exclusion filters.
+   */
+  private buildKeysMatch(
+    findParams: Record<string, any>,
+    searchDbQueryParams: { $regex?: string; $options?: string } | null,
+  ): Record<string, any> {
+    if (!searchDbQueryParams) {
+      return findParams;
+    }
+
+    const { label: _label, ...valueSearchParams } = findParams;
+
+    return {
+      $or: [findParams, { ...valueSearchParams, 'values.value': searchDbQueryParams }],
+    };
   }
 
 }

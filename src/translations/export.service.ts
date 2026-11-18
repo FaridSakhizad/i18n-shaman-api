@@ -1,4 +1,4 @@
-import * as archiver from 'archiver';
+import archiver from 'archiver';
 import { Inject, Injectable } from '@nestjs/common';
 import { Model } from 'mongoose';
 import { js2xml } from 'xml-js';
@@ -145,6 +145,11 @@ export class ExportService {
     await archive.finalize();
   }
 
+  /** Sorted by label so exported files are deterministic and produce clean git diffs. */
+  private async findProjectKeysSorted(userId: string, projectId: string): Promise<IKey[]> {
+    return this.keyModel.find({ userId, projectId }).sort({ label: 1, id: 1 }).lean<IKey[]>();
+  }
+
   private toAppleStringsLine(key: string, value: string): string {
     return `"${escapeAppleStrings(key)}" = "${escapeAppleStrings(value)}";`;
   }
@@ -159,7 +164,7 @@ export class ExportService {
 
   private async getStructuredObjectFromProject(userId: string, project: IProject): Promise<any> {
     const { languages, projectId } = project;
-    const keys = await this.keyModel.find({ userId, projectId }).lean<IKey[]>();
+    const keys = await this.findProjectKeysSorted(userId, projectId);
     const [aggregatedValues] = (
       await this.keyValueService.getAggregatedValues(
         userId,
@@ -192,7 +197,7 @@ export class ExportService {
   private async getXmlReadyLinearDataFromProject(userId: string, project: IProject): Promise<any> {
     const { languages, projectId } = project;
 
-    const keys = await this.keyModel.find({ userId, projectId }).lean<IKey[]>();
+    const keys = await this.findProjectKeysSorted(userId, projectId);
     const [aggregatedValues] = (
       await this.keyValueService.getAggregatedValues(
         userId,
@@ -225,7 +230,7 @@ export class ExportService {
   private async getStringsReadyArrayFromProject(userId: string, project: IProject): Promise<any> {
     const { languages, projectId } = project;
 
-    const keys = await this.keyModel.find({ userId, projectId }).lean<IKey[]>();
+    const keys = await this.findProjectKeysSorted(userId, projectId);
     const [aggregatedValues] = (
       await this.keyValueService.getAggregatedValues(
         userId,

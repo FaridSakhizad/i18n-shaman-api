@@ -174,7 +174,7 @@ export class KeyTreeService {
       }
     });
 
-    return result;
+    return this.sortLinearResult(result, ({ key }) => key);
   }
 
   buildLinearArrayForXml(
@@ -271,6 +271,28 @@ export class KeyTreeService {
         });
       }
     });
+
+    return this.sortLinearResult(result, ({ attributes }) => attributes.name);
+  }
+
+  /** Sorts flat export entries by key so exported files are deterministic. */
+  private sortLinearResult<T extends { localesData: any[]; componentsData: { [key: string]: any[] } }>(
+    result: T,
+    getKey: (entry: any) => string,
+  ): T {
+    const compare = (left: any, right: any) => {
+      const leftKey = getKey(left);
+      const rightKey = getKey(right);
+
+      if (leftKey === rightKey) {
+        return 0;
+      }
+
+      return leftKey < rightKey ? -1 : 1;
+    };
+
+    result.localesData.sort(compare);
+    Object.values(result.componentsData).forEach((entries) => entries.sort(compare));
 
     return result;
   }

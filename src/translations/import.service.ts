@@ -14,6 +14,7 @@ import { ILanguage, IProject, IProjectLanguage } from './interfaces/project.inte
 import { IRawLanguage } from './interfaces/rawLanguage.interface';
 import { LanguageService } from './language.service';
 import { ProjectAccessService } from './project-access.service';
+import { generateId } from '../common/id';
 
 @Injectable()
 export class ImportService {
@@ -168,7 +169,7 @@ export class ImportService {
       if (type === 'string') {
         values.forEach(({ code, value }) => {
           valuesToCreate.push({
-            id: Math.random().toString(16).substring(2),
+            id: generateId(),
             languageId: languagesMap[code].id,
             keyId: id,
             parentId,
@@ -268,7 +269,7 @@ export class ImportService {
 
       const { name: fileName, code: languageCode, languageId } = fileMetaData;
 
-      const componentToCreateId = Math.random().toString(16).substring(2);
+      const componentToCreateId = generateId();
 
       const componentToCreateData: IImportedDocument = {
         label: fileName,
@@ -349,7 +350,7 @@ export class ImportService {
       if (type === 'string') {
         values.forEach(({ languageId, value }) => {
           valuesToCreate.push({
-            id: Math.random().toString(16).substring(2),
+            id: generateId(),
             languageId,
             keyId: id,
             parentId,
@@ -404,7 +405,7 @@ export class ImportService {
         namePathCache,
       };
 
-      const tempId = Math.random().toString(16).substring(2);
+      const tempId = generateId();
       document.id = tempId;
       results.push(document);
 

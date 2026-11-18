@@ -53,7 +53,7 @@ const readEnv = (): EnvValues => {
   return env;
 };
 
-const buildMongoUri = (env: EnvValues) => {
+export const buildMongoUri = (env: Partial<EnvValues>) => {
   const {
     MONGO_DB_USER = '',
     MONGO_DB_PASSWORD = '',
@@ -63,12 +63,12 @@ const buildMongoUri = (env: EnvValues) => {
     MONGO_AUTH_SOURCE = '',
   } = env;
 
-  return (
-    `mongodb://${MONGO_DB_USER}:${MONGO_DB_PASSWORD}`
-    + `@${MONGO_HOST}:${MONGO_PORT}`
-    + `/${MONGO_DB_NAME}`
-    + `?authSource=${MONGO_AUTH_SOURCE}`
-  );
+  const credentials = MONGO_DB_USER
+    ? `${encodeURIComponent(MONGO_DB_USER)}:${encodeURIComponent(MONGO_DB_PASSWORD)}@`
+    : '';
+  const query = MONGO_AUTH_SOURCE ? `?authSource=${encodeURIComponent(MONGO_AUTH_SOURCE)}` : '';
+
+  return `mongodb://${credentials}${MONGO_HOST}:${MONGO_PORT}/${MONGO_DB_NAME}${query}`;
 };
 
 export const getApiConfig = () => {
