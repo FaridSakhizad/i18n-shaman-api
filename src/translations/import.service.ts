@@ -15,6 +15,8 @@ import { IRawLanguage } from './interfaces/rawLanguage.interface';
 import { LanguageService } from './language.service';
 import { ProjectAccessService } from './project-access.service';
 import { generateId } from '../common/id';
+import { AddMultipleLanguagesDto } from './dto/add-multiple-languages.dto';
+import { appLogger } from '../common/logger';
 
 @Injectable()
 export class ImportService {
@@ -192,23 +194,7 @@ export class ImportService {
         visible: true,
       }));
 
-    let addProjectLanguagesResult = {};
-
-    if (languagesToAdd.length > 0) {
-      addProjectLanguagesResult = await this.languageService.addMultipleProjectLanguages({
-        projectId,
-        languages: languagesToAdd,
-      }, userId);
-    }
-
-    const createDocumentsResult = await this.keyModel.insertMany(arrayOfDocumentsToCreate);
-    const createValuesResult = await this.keyValueModel.insertMany(valuesToCreate);
-
-    return {
-      addProjectLanguagesResult,
-      createDocumentsResult,
-      createValuesResult,
-    };
+    return this.persistImport(userId, projectId, languagesToAdd, arrayOfDocumentsToCreate, valuesToCreate);
   }
 
   async importComponentsDataToProject(data: IImportComponentsRequest, userId: string): Promise<IImportResult> {
@@ -246,8 +232,6 @@ export class ImportService {
         message: `Language ${missingLanguageId} is not supported`,
       });
     }
-
-    let addProjectLanguagesResult: unknown | null = null;
 
     const documentsToCreate: Record<string, IImportedDocument> = {};
 
@@ -363,28 +347,63 @@ export class ImportService {
       }
     });
 
-    if (languagesToAdd.length > 0) {
-      addProjectLanguagesResult = await this.languageService.addMultipleProjectLanguages({
-        projectId,
-        languages: languagesToAdd.map(({ id, label, code }) => ({
-          projectId,
-          id,
-          label,
-          baseLanguage: false,
-          code,
-          visible: true,
-        })),
-      }, userId);
+    const projectLanguagesToAdd = languagesToAdd.map(({ id, label, code }) => ({
+      projectId,
+      id,
+      label,
+      baseLanguage: false,
+      code,
+      visible: true,
+    }));
+
+    return this.persistImport(userId, projectId, projectLanguagesToAdd, arrayOfDocumentsToCreate, valuesToCreate);
+  }
+
+  /**
+   * Writes an import as a unit. MongoDB runs as a standalone instance, so transactions
+   * are not available; instead, everything written so far is removed if a later step fails.
+   * Project languages are added last, so a failed import leaves the project untouched.
+   */
+  private async persistImport(
+    userId: string,
+    projectId: string,
+    languagesToAdd: AddMultipleLanguagesDto['languages'],
+    keysToCreate: IImportedDocument[],
+    valuesToCreate: Partial<IKeyValue>[],
+  ): Promise<IImportResult> {
+    const keyIds = keysToCreate.map(({ id }) => id);
+    const valueIds = valuesToCreate.map(({ id }) => id);
+
+    try {
+      const createDocumentsResult = await this.keyModel.insertMany(keysToCreate);
+      const createValuesResult = await this.keyValueModel.insertMany(valuesToCreate);
+
+      const addProjectLanguagesResult = languagesToAdd.length > 0
+        ? await this.languageService.addMultipleProjectLanguages({ projectId, languages: languagesToAdd }, userId)
+        : null;
+
+      return {
+        addProjectLanguagesResult,
+        createDocumentsResult,
+        createValuesResult,
+      };
+    } catch (error) {
+      await this.rollbackImport(userId, projectId, keyIds, valueIds);
+
+      throw error;
     }
+  }
 
-    const createDocumentsResult = await this.keyModel.insertMany(arrayOfDocumentsToCreate);
-    const createValuesResult = await this.keyValueModel.insertMany(valuesToCreate);
-
-    return {
-      addProjectLanguagesResult,
-      createDocumentsResult,
-      createValuesResult,
-    };
+  private async rollbackImport(userId: string, projectId: string, keyIds: string[], valueIds: string[]): Promise<void> {
+    try {
+      await this.keyValueModel.deleteMany({ userId, projectId, id: { $in: valueIds } });
+      await this.keyModel.deleteMany({ userId, projectId, id: { $in: keyIds } });
+    } catch (rollbackError) {
+      appLogger.error(
+        { event: 'import_rollback_failed', projectId, userId, err: rollbackError },
+        'import rollback failed, partially imported documents may remain',
+      );
+    }
   }
 
   private collectDocuments(

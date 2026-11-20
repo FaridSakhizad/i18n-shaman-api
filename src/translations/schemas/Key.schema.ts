@@ -20,6 +20,7 @@ export const KeySchema = new mongoose.Schema({
 
 KeySchema.index({ userId: 1, projectId: 1, parentId: 1, type: 1 });
 KeySchema.index({ userId: 1, projectId: 1, id: 1 });
+KeySchema.index({ projectId: 1, id: 1 }, { unique: true, name: 'unique_project_entity_id' });
 KeySchema.index({ userId: 1, projectId: 1, pathCache: 1 });
 KeySchema.index({ userId: 1, projectId: 1, 'tags.id': 1 });
 KeySchema.index({ userId: 1, projectId: 1, label: 1 });

@@ -25,6 +25,9 @@ export const startTestDatabase = async (): Promise<TestDatabase> => {
   const keyValueModel = connection.model('KeyValue', KeyValueSchema);
   const rawLanguageModel = connection.model('Language', RawLanguageSchema);
 
+  // Build indexes (including unique ones) before tests write data.
+  await Promise.all([projectModel, keyModel, keyValueModel, rawLanguageModel].map((model) => model.init()));
+
   return {
     connection,
     providers: [

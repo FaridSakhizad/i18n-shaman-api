@@ -15,6 +15,8 @@
     "start:prod": "node dist/main",
     "seed:languages": "node dist/scripts/seed-raw-languages.js",
     "seed:languages:dev": "ts-node -r tsconfig-paths/register src/scripts/seed-raw-languages.ts",
+    "check:duplicates": "node dist/scripts/check-duplicate-ids.js",
+    "check:duplicates:dev": "ts-node -r tsconfig-paths/register src/scripts/check-duplicate-ids.ts",
     "logs:pretty": "journalctl -u i18nshaman-api -f -o cat | pino-pretty",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\"",
     "test": "jest",
