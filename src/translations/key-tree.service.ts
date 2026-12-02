@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { escapeAndroidString, toAndroidResourceName } from './export-escaping';
 
 interface IKeyFolderStructure {
   [key: string]: any;
@@ -96,76 +97,6 @@ export class KeyTreeService {
     return result;
   }
 
-  buildHierarchyForXmlExport(
-    keysDataArray,
-    valuesDataTree,
-    rootId,
-    languageId,
-  ): {
-    localesData: IKeyFolderStructure;
-    componentsData: IComponentStructure;
-  } {
-    const keysDataMap = new Map();
-
-    keysDataArray.forEach((item) => {
-      keysDataMap.set(item.id, { ...item, children: {} });
-    });
-
-    const result: {
-      localesData: IKeyFolderStructure;
-      componentsData: IComponentStructure;
-    } = {
-      localesData: {},
-      componentsData: {},
-    };
-
-    keysDataArray.forEach((item) => {
-      if (item.parentId === rootId) {
-        const key = keysDataMap.get(item.id);
-
-        const xmlReadyLabel = key.label.toLowerCase().replaceAll(' ', '-');
-
-        if (item.type === 'string') {
-          const { value = '' } = valuesDataTree[key.id] && valuesDataTree[key.id][languageId] ? valuesDataTree[key.id][languageId] : {};
-
-          result.localesData[xmlReadyLabel] = {
-            _text: value,
-          };
-        }
-
-        if (item.type === 'folder') {
-          result.localesData[xmlReadyLabel] = key.children;
-        }
-
-        if (item.type === 'component') {
-          result.componentsData[xmlReadyLabel] = key.children;
-        }
-      } else {
-        const parent = keysDataMap.get(item.parentId);
-
-        if (parent) {
-          const key = keysDataMap.get(item.id);
-
-          const xmlReadyLabel = key.label.toLowerCase().replaceAll(' ', '-');
-
-          if (item.type === 'string') {
-            const { value = '' } = valuesDataTree[key.id] && valuesDataTree[key.id][languageId] ? valuesDataTree[key.id][languageId] : {};
-
-            parent.children[xmlReadyLabel] = {
-              _text: value,
-            };
-          }
-
-          if (item.type === 'folder') {
-            parent.children[xmlReadyLabel] = key.children;
-          }
-        }
-      }
-    });
-
-    return result;
-  }
-
   buildLinearKeyValueArray(
     keysDataArray,
     valuesDataTree,
@@ -243,7 +174,7 @@ export class KeyTreeService {
       }
     });
 
-    return result;
+    return this.sortLinearResult(result, ({ key }) => key);
   }
 
   buildLinearArrayForXml(
@@ -315,12 +246,12 @@ export class KeyTreeService {
           type: 'element',
           name: 'string',
           attributes: {
-            name: labelArray.join('.'),
+            name: toAndroidResourceName(labelArray.join('.')),
           },
           elements: [
             {
               type: 'text',
-              text: value,
+              text: escapeAndroidString(value),
             },
           ],
         });
@@ -329,17 +260,39 @@ export class KeyTreeService {
           type: 'element',
           name: 'string',
           attributes: {
-            name: labelArray.join('.'),
+            name: toAndroidResourceName(labelArray.join('.')),
           },
           elements: [
             {
               type: 'text',
-              text: value,
+              text: escapeAndroidString(value),
             },
           ],
         });
       }
     });
+
+    return this.sortLinearResult(result, ({ attributes }) => attributes.name);
+  }
+
+  /** Sorts flat export entries by key so exported files are deterministic. */
+  private sortLinearResult<T extends { localesData: any[]; componentsData: { [key: string]: any[] } }>(
+    result: T,
+    getKey: (entry: any) => string,
+  ): T {
+    const compare = (left: any, right: any) => {
+      const leftKey = getKey(left);
+      const rightKey = getKey(right);
+
+      if (leftKey === rightKey) {
+        return 0;
+      }
+
+      return leftKey < rightKey ? -1 : 1;
+    };
+
+    result.localesData.sort(compare);
+    Object.values(result.componentsData).forEach((entries) => entries.sort(compare));
 
     return result;
   }

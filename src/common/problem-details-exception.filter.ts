@@ -1,6 +1,7 @@
 import {
   ArgumentsHost,
   Catch,
+  ConflictException,
   ExceptionFilter,
   HttpException,
   HttpStatus,
@@ -23,11 +24,12 @@ export class ProblemDetailsExceptionFilter implements ExceptionFilter {
     const response = context.getResponse<Response>();
     const request = context.getRequest<Request>();
 
-    const status = exception instanceof HttpException
-      ? exception.getStatus()
+    const httpException = this.toHttpException(exception);
+    const status = httpException
+      ? httpException.getStatus()
       : HttpStatus.INTERNAL_SERVER_ERROR;
-    const exceptionResponse = exception instanceof HttpException
-      ? exception.getResponse() as ExceptionResponse
+    const exceptionResponse = httpException
+      ? httpException.getResponse() as ExceptionResponse
       : null;
 
     const title = this.getTitle(exceptionResponse, status);
@@ -49,6 +51,25 @@ export class ProblemDetailsExceptionFilter implements ExceptionFilter {
     this.logException(exception, request, status, problemDetails.requestId);
 
     response.status(status).json(problemDetails);
+  }
+
+  /** Maps known non-HTTP errors to HTTP errors; everything else stays a 500. */
+  private toHttpException(exception: unknown): HttpException | null {
+    if (exception instanceof HttpException) {
+      return exception;
+    }
+
+    if (this.isDuplicateKeyError(exception)) {
+      return new ConflictException('Entity with this id already exists');
+    }
+
+    return null;
+  }
+
+  private isDuplicateKeyError(exception: unknown): boolean {
+    return typeof exception === 'object'
+      && exception !== null
+      && (exception as { code?: unknown }).code === 11000;
   }
 
   private logException(exception: unknown, request: Request, status: number, requestId?: string): void {

@@ -6,6 +6,8 @@ import { IKey } from './interfaces/key.interface';
 import { IKeyValue } from './interfaces/keyValue.interface';
 import { ProjectAccessService } from './project-access.service';
 import { KeyValueService } from './key-value.service';
+import { escapeRegExp } from '../common/regex';
+import { generateId } from '../common/id';
 
 @Injectable()
 export class EntityService {
@@ -37,7 +39,7 @@ export class EntityService {
     const keyCreateResult = await createdKey.save();
 
     const keyValuesData = values.map((value) => ({
-      id: Math.random().toString(16).substring(2),
+      id: generateId(),
       ...value,
       userId,
       projectId,
@@ -109,7 +111,7 @@ export class EntityService {
     const clonedRootEntitiesData = rootEntities.map((entity) => {
       const { _id, ...data } = entity.toObject();
 
-      const newId = Math.random().toString(16).substring(2);
+      const newId = generateId();
 
       rootIdToCloneIdMap.set(data.id, newId);
 
@@ -141,7 +143,7 @@ export class EntityService {
 
       return {
         ...data,
-        id: Math.random().toString(16).substring(2),
+        id: generateId(),
         keyId: cloneEntityId,
         pathCache: pathCache.replace(keyId, cloneEntityId),
       };
@@ -160,7 +162,7 @@ export class EntityService {
     const clonedChildEntitiesData = childEntities.map((entity) => {
       const { _id, ...data } = entity;
 
-      const newId = Math.random().toString(16).substring(2);
+      const newId = generateId();
 
       rootIdToCloneIdMap.set(data.id, newId);
 
@@ -213,7 +215,7 @@ export class EntityService {
 
       return {
         ...data,
-        id: Math.random().toString(16).substring(2),
+        id: generateId(),
         parentId: rootIdToCloneIdMap.get(parentId),
         keyId: rootIdToCloneIdMap.get(keyId),
         pathCache: newPathCache,
@@ -428,7 +430,7 @@ export class EntityService {
       const $setOnInsert = {};
 
       if (!item.id) {
-        $setOnInsert['id'] = Math.random().toString(16).substring(2);
+        $setOnInsert['id'] = generateId();
       }
 
       if (!item.pathCache) {
@@ -468,15 +470,11 @@ export class EntityService {
     };
   }
 
-  private escapeRegExp(value: string): string {
-    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  }
-
   private getPathCacheContainsEntityFilter(entityIds: string[]) {
     return {
       $or: entityIds.map((id) => ({
         pathCache: {
-          $regex: `(^|/)${this.escapeRegExp(id)}(/|$)`,
+          $regex: `(^|/)${escapeRegExp(id)}(/|$)`,
         },
       })),
     };

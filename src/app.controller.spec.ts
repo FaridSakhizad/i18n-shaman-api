@@ -14,9 +14,11 @@ describe('AppController', () => {
     appController = app.get<AppController>(AppController);
   });
 
-  describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.getHello()).toBe('Hello World!');
-    });
+  it('returns a healthy status inside the response envelope', () => {
+    const response = appController.getHealth({ headers: {}, url: '/health' } as never);
+
+    expect(response.success).toBe(true);
+    expect(response.data).toEqual({ status: 'ok' });
+    expect(response.path).toBe('/health');
   });
 });

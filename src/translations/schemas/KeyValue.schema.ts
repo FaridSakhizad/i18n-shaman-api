@@ -12,6 +12,7 @@ export const KeyValueSchema = new mongoose.Schema({
   createdAt: Number,
 });
 
+KeyValueSchema.index({ projectId: 1, id: 1 }, { unique: true, name: 'unique_project_value_id' });
 KeyValueSchema.index({ userId: 1, projectId: 1, keyId: 1 });
 KeyValueSchema.index({ userId: 1, projectId: 1, parentId: 1 });
 KeyValueSchema.index({ userId: 1, projectId: 1, languageId: 1 });

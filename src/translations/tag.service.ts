@@ -11,6 +11,7 @@ import {
 } from './interfaces/project.interface';
 import { IKey } from './interfaces/key.interface';
 import { ProjectAccessService } from './project-access.service';
+import { generateId } from '../common/id';
 
 @Injectable()
 export class TagService {
@@ -40,7 +41,7 @@ export class TagService {
     const colorIndex = Math.floor(Math.random() * (24 - 1 + 1) + 1);
 
     project.tags.push({
-      id: Math.random().toString(16).substring(2),
+      id: generateId(),
       name: tagName,
       color: `color${colorIndex}`,
     });
@@ -72,7 +73,7 @@ export class TagService {
 
     const tagExists = (tags && tags.length) ? tags.find((tag: ITag) => tag.name === tagName) : null;
 
-    const newTagId = Math.random().toString(16).substring(2);
+    const newTagId = generateId();
     const tagId = tagExists ? tagExists.id : newTagId;
 
     if (!tagExists) {
