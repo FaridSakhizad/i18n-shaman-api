@@ -90,3 +90,16 @@ Next:
 - MCP server so AI coding agents can manage keys and translations.
 - CLI for syncing translation files with a git repository.
 - Context-aware AI translation (glossary, tone, where the string is used).
+
+## License
+
+Copyright (C) 2024–2026 Farid Sakhizad.
+
+i18nShaman is free software: you can redistribute it and/or modify it under the
+terms of the GNU Affero General Public License, version 3, as published by the
+Free Software Foundation. See [`LICENSE`](LICENSE).
+
+If you run a modified version of i18nShaman as a network service, the AGPL
+requires you to make the source of your modified version available to its users.
+
+For commercial licensing outside the terms of the AGPL, contact the author.
