@@ -9,10 +9,10 @@ localization tool for developers (MCP + CLI + context-aware translation).
 
 ## Now — wrap-up
 
-- [ ] Merge `docs/claude-md` (CLAUDE.md, ROADMAP.md) in both repos
+- [x] Merge `docs/claude-md` (CLAUDE.md, ROADMAP.md) in both repos
 - [ ] Deploy the API (export fix), verify all three export formats in production
 - [ ] Run `npm run check:duplicates` on the server, clean up if needed
-- [ ] Move root docs (`CONFIGURATION`, `EMAIL_FLOWS`, `IMPORT_EXPORT`, `INVENTORY_CLEANUP`) into `docs/`
+- [x] Move root docs (`CONFIGURATION`, `EMAIL_FLOWS`, `IMPORT_EXPORT`, `INVENTORY_CLEANUP`) into `docs/`
 - [ ] Purge the old `.env` and Helvetica Neue fonts from git history
 - [ ] Merge `api` and `app` into one monorepo (history preserved; CI, Cloudflare and server paths updated; old repos archived)
 

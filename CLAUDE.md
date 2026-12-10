@@ -35,7 +35,7 @@ Before finishing any change, run `lint`, `typecheck` and `test`. CI runs all of 
 - `src/common` — response envelope, Problem Details filter, logger, rate limit, helpers.
 - `src/config/env.ts` — the only place that reads environment variables.
 - `src/testing` — in-memory MongoDB helper and fixtures for tests (excluded from build).
-- Docs: [`ARCHITECTURE.md`](ARCHITECTURE.md), [`API_CONTRACT.md`](API_CONTRACT.md), [`DATA_MODEL.md`](DATA_MODEL.md).
+- Docs: [`ARCHITECTURE.md`](ARCHITECTURE.md), [`API_CONTRACT.md`](API_CONTRACT.md), [`DATA_MODEL.md`](DATA_MODEL.md); feature notes in [`docs/`](docs) (configuration, email flows, import/export).
 
 ## Rules
 

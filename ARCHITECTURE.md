@@ -351,6 +351,6 @@ After alpha, the most natural backend refactors are:
 - `README.md`: API entry point and scripts.
 - `API_CONTRACT.md`: frontend/backend transport contract.
 - `DATA_MODEL.md`: MongoDB collections, ownership, lifecycle, and indexes.
-- `../CONFIGURATION.md`: environment variables and runtime configuration.
-- `../EMAIL_FLOWS.md`: email verification and password reset behavior.
-- `../IMPORT_EXPORT.md`: supported alpha import/export behavior.
+- `docs/CONFIGURATION.md`: environment variables and runtime configuration.
+- `docs/EMAIL_FLOWS.md`: email verification and password reset behavior.
+- `docs/IMPORT_EXPORT.md`: supported alpha import/export behavior.

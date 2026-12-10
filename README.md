@@ -74,6 +74,7 @@ expected locally with Mailpit on port 1025.
 - [`API_CONTRACT.md`](API_CONTRACT.md) — frontend/backend transport contract.
 - [`DATA_MODEL.md`](DATA_MODEL.md) — collections, ownership, lifecycle, indexes.
 - [`.env.example`](.env.example) — all environment variables.
+- [`docs/`](docs) — configuration, email flows, import/export behavior, cleanup notes.
 
 ## Roadmap
 
