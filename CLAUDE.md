@@ -58,6 +58,6 @@ Before finishing any change, run `lint`, `typecheck` and `test`. CI runs all of 
 
 ## Git
 
-- Work on a branch, not on `master`. Small, focused commits with a descriptive message.
+- **Do not commit, push, create or switch branches.** Leave changes in the working tree and give the owner a ready-to-use commit message; the owner runs git.
 - Never commit `.env` or secrets.
 - Update `ROADMAP.md` when a task or epic is finished.
